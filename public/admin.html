@@ -158,4 +158,5 @@ ODS.cmdk([
 $('csv').onclick=function(){var t='ID,Name,School,Track,Class,Scratch weeks,Bridge weeks,AI L1 weeks,Journey,Journey start,Stars,Badges,Mock\n'+rows().map(function(r){return [r.id,'"'+(r.name||'').replace(/"/g,'""')+'"',SN[r.school]||r.school,r.track||'Scratch','"'+(r.cls||'')+'"',r.done,r.wd||0,r.ga||0,'"'+jsum(r)+'"',r.start||'',r.stars,(r.badges||[]).length,r.mock?'yes':''].join(',')}).join('\n');var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download='bytebusters-learners.csv';a.click()};
 $('print').onclick=function(){var TN={Scratch:'Scratch',Web:'Web Dev',GenAI:'Gen AI'};$('cards').innerHTML=rows().map(function(r){return '<div class="idc"><div class="top"><span>ByteBusters</span><i>'+(TN[r.track]||'Scratch')+'</i></div><b>'+esc(r.id)+'</b><div class="nm">'+esc(r.name)+'</div><div style="font-size:12px">'+(SN[r.school]||'')+(r.cls?' · '+esc(r.cls):'')+'</div><div class="how">Go to <b style="display:inline;font-size:12px;letter-spacing:0;font-family:inherit">'+location.host+'</b> and type your ID. Keep this card safe.</div></div>'}).join('');window.print()};
 })();
-</script></body></html>
+</script><script src="/ds/a11y.js" defer></script>
+</body></html>
