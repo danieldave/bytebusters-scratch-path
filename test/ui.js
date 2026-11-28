@@ -1,5 +1,6 @@
 const { chromium, devices } = require('playwright');
 (async () => {
+  await fetch('http://localhost:3111/api/admin', { method: 'POST', body: JSON.stringify({ pin: '1234', action: 'seed' }) });
   const b = await chromium.launch(); const c = await b.newContext({ ...devices['Pixel 5'] }); const p = await c.newPage();
   const errs = []; p.on('pageerror', (e) => errs.push(e.message)); p.on('console', (m) => m.type() === 'error' && errs.push(m.text()));
   await p.goto('http://localhost:3111/');

@@ -1,12 +1,14 @@
 const { chromium } = require('playwright');
 const fs = require('fs');
 (async () => {
+  await fetch('http://localhost:3111/api/admin', { method: 'POST', body: JSON.stringify({ pin: '1234', action: 'seed' }) });
   const b = await chromium.launch(); const ctx = await b.newContext({ viewport: { width: 390, height: 800 }, deviceScaleFactor: 1 });
   const pg = await ctx.newPage(); const errs = []; pg.on('pageerror', e => errs.push(e.message)); pg.on('console', m => m.type() === 'error' && errs.push(m.text()));
   const ok = (c, m) => console.log((c ? 'PASS ' : 'FAIL ') + m);
   const roster = JSON.parse(fs.readFileSync('data/roster.seed.json')); const id = (roster.ids || roster)[0].id || (roster.ids || roster)[0];
   await pg.goto('http://localhost:3111/studio'); await pg.waitForSelector('.pcard');
-  ok(await pg.locator('.pcard').count() === 28, '28 project cards');
+  const N = (await (await fetch('http://localhost:3111/api/content')).json()).projects.length;
+  ok(await pg.locator('.pcard').count() === N, N + ' project cards');
   await pg.click('button[data-k=show]'); ok(await pg.locator('.pcard').count() === 15, '15 showcase projects');
   await pg.click('button[data-k=show]');
   await pg.screenshot({ path: '/tmp/st_home.png' });
@@ -16,7 +18,7 @@ const fs = require('fs');
   // sb3 check using real project
   const dir = '/tmp/sb/Real_vs_Fake'; 
   await pg.goto('http://localhost:3111/studio#/p/real-vs-fake'); await pg.waitForSelector('#sb3');
-  await pg.setInputFiles('#sb3', '/mnt/user-data/outputs/Scratch_Path/Real vs Fake FINAL.sb3'); await pg.waitForSelector('#chk li', { timeout: 8000 });
+  await pg.setInputFiles('#sb3', require('path').join(__dirname, '../public/files/real-vs-fake-step5-finished.sb3')); await pg.waitForSelector('#chk li', { timeout: 8000 });
   const t = await pg.textContent('#chk'); ok(/4 of 4 found/.test(t), 'sb3 checker 4/4: ' + t.slice(-60));
   await pg.screenshot({ path: '/tmp/st_proj.png', fullPage: true });
   // puzzles
